@@ -1,0 +1,5 @@
+date,account,balance,type,currency
+2026-01-31,Everyday,1200.00,depository,EUR
+2026-01-31,Travel card,300.00,credit,EUR
+2026-02-28,Everyday,1360.00,depository,EUR
+2026-02-28,Travel card,220.00,credit,EUR
