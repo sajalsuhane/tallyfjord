@@ -26,6 +26,13 @@ function open(file = ":memory:") {
 
 test.afterEach(close);
 
+test("importing database helpers does not open SQLite until the first query", () => {
+  const fx = open();
+  assert.equal(globalThis.__networthDb, undefined);
+  assert.equal(fx.getReportingCurrency(), "USD");
+  assert.ok(globalThis.__networthDb instanceof DatabaseSync);
+});
+
 test("parses decimal commas, grouped amounts and non-Latin digits", () => {
   for (const [value, expected] of [
     ["$1,234.56", 1234.56], ["1,234", 1234], ["₹13,38,359.09", 1338359.09],

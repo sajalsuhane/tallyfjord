@@ -50,6 +50,7 @@ function open() {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const db = new DatabaseSync(DB_PATH);
   db.exec(`
+    PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
 
@@ -133,9 +134,21 @@ function open() {
   return db;
 }
 
-// Reuse one connection across hot reloads in dev.
+// Next.js imports routes in parallel during builds. Only open the file when
+// a query runs, then reuse that connection across requests and hot reloads.
 const g = globalThis as unknown as { __networthDb?: DatabaseSync };
-export const db = g.__networthDb ?? (g.__networthDb = open());
+function connection() {
+  return (g.__networthDb ??= open());
+}
+
+export const db = {
+  prepare(sql: string) {
+    return connection().prepare(sql);
+  },
+  exec(sql: string) {
+    connection().exec(sql);
+  },
+};
 
 export function transaction<T>(fn: () => T): T {
   db.exec("BEGIN");
